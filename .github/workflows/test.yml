@@ -21,7 +21,9 @@ jobs:
             const root = p.join(require("child_process").execSync("npm root -g").toString().trim(), "omo-ai");
             const senpi = [p.join(root, "node_modules", "@code-yeongyu", "senpi"), p.join(root, "..", "@code-yeongyu", "senpi")].find(d => fs.existsSync(p.join(d, "package.json")));
             if (!senpi) throw new Error("senpi runtime not found next to " + root);
-            const lines = ["OMO_BIN=" + p.join(root, "bin", "omo.js"), "OMO_TIPS_RUNTIME_ROOT=" + senpi, "OMO_WHERE_RUNTIME=" + p.join(senpi, "dist", "index.js")];
+            const entry = p.join(senpi, require(p.join(senpi, "package.json")).main);
+            if (!fs.existsSync(entry)) throw new Error("senpi entry not found: " + entry);
+            const lines = ["OMO_BIN=" + p.join(root, "bin", "omo.js"), "OMO_TIPS_RUNTIME_ROOT=" + senpi, "OMO_WHERE_RUNTIME=" + entry];
             console.log(lines.join("\n"));
             fs.appendFileSync(process.env.GITHUB_ENV, lines.join("\n") + "\n");
           '

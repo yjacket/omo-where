@@ -1,7 +1,8 @@
 // Todo 19 - coverage tests against the real runtime.
 //
 // The runtime entry is process.env.OMO_WHERE_RUNTIME, else the newest
-// ~/.omo/agent/runtime/*/dist/index.js. When neither exists every test here is skipped
+// ~/.omo/agent/runtime/*/dist/bundle/index.js (bundled senpi, 2026.11.29-4 and later) or
+// ~/.omo/agent/runtime/*/dist/index.js (older). When neither exists every test here is skipped
 // with a reason instead of failing.
 //
 // These tests use the runtime's own loadProjectContextFiles / loadSkills /
@@ -43,8 +44,8 @@ function findRuntimePath(): string | undefined {
 	if (!existsSync(base)) return undefined;
 	let best: { path: string; mtime: number } | undefined;
 	for (const name of readdirSync(base)) {
-		const candidate = join(base, name, "dist", "index.js");
-		if (!existsSync(candidate)) continue;
+		const candidate = [join(base, name, "dist", "bundle", "index.js"), join(base, name, "dist", "index.js")].find((path) => existsSync(path));
+		if (candidate === undefined) continue;
 		try {
 			const mtime = statSync(candidate).mtimeMs;
 			if (best === undefined || mtime > best.mtime) best = { path: candidate, mtime };
