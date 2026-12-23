@@ -5,7 +5,7 @@
 import { existsSync } from "node:fs";
 import { dirname, join, resolve as resolvePath } from "node:path";
 import type { Category, Probe, ProbeEnv, Scope, Status } from "../model.ts";
-import { LIVE_PROBLEM, normPath, samePath } from "../model.ts";
+import { isBundledRuntimePath, isOmoPluginPath, LIVE_PROBLEM, normPath, samePath } from "../model.ts";
 import { describe, entryIsDir, entryIsFile, isUnder, makeCollector, slashKey, statKind, statProblem, walkTree, type Problem, type Row } from "./fs-util.ts";
 
 const CONFIG_DIR_NAME = ".omo";
@@ -22,15 +22,11 @@ function literalKey(path: string): string {
 	return process.platform === "win32" ? s.toLowerCase() : s;
 }
 
-function omoAiPath(path: string): boolean {
-	return slashKey(path).includes("/node_modules/omo-ai/");
-}
-
 /** Scope and reason for a live skill by where its file lives (already slash-normalized, case-insensitive on win32). */
 function liveSkillLabel(path: string): { scope: Scope; reason: string } {
 	const p = slashKey(path);
-	if (p.includes("/node_modules/omo-ai/")) return { scope: "omo 플러그인", reason: "omo 플러그인 스킬" };
-	if (p.includes("/.omo/agent/runtime/")) return { scope: "내장", reason: "내장 스킬" };
+	if (isOmoPluginPath(p)) return { scope: "omo 플러그인", reason: "omo 플러그인 스킬" };
+	if (isBundledRuntimePath(p)) return { scope: "내장", reason: "내장 스킬" };
 	if (/\/agents\/[^/]+\/repo\/skills\//.test(p)) return { scope: "세션", reason: "메모리 스킬" };
 	return { scope: "세션", reason: "확장이 넣은 스킬" };
 }
@@ -230,7 +226,7 @@ export function probeSkills(env: ProbeEnv): Category {
 
 	for (const entry of env.host.resolved?.skills ?? []) {
 		if (roots.some((root) => isUnder(entry.path, root.path))) continue;
-		const scope: Scope = omoAiPath(entry.path) ? "omo 플러그인" : "설정";
+		const scope: Scope = isOmoPluginPath(entry.path) ? "omo 플러그인" : "설정";
 		const reason = entry.enabled ? "스킬" : "설정에서 꺼짐";
 		const status: Status = entry.enabled ? "loaded" : "disabled";
 		const stat = statKind(entry.path);

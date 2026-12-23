@@ -258,6 +258,22 @@ describe("probeSkills", () => {
 		expect(row.live).toBeUndefined();
 	});
 
+	test("live case: standalone binary runtime skills are omo plugin (plugin/) or builtin (the rest)", () => {
+		const pluginSkill = "home/.omo/binary-runtime/5.1.184/plugin/skills/p/SKILL.md";
+		const bundledSkill = "home/.omo/binary-runtime/5.1.184/skill/b/SKILL.md";
+		tree = makeTree({ ".git": null, [pluginSkill]: SKILL_MD, [bundledSkill]: SKILL_MD });
+		const live: LiveState = { skills: [{ name: "p", filePath: tree.path(pluginSkill) }, { name: "b", filePath: tree.path(bundledSkill) }] };
+		const senpi: SenpiApi = { loadSkills: () => loadSkillsReturning([], []) };
+		const category = probeSkills(envFor({ senpi, live }));
+
+		const plugin = find(category, tree.path(pluginSkill));
+		expect(plugin.scope).toBe("omo 플러그인");
+		expect(plugin.reason).toBe("omo 플러그인 스킬");
+		const bundled = find(category, tree.path(bundledSkill));
+		expect(bundled.scope).toBe("내장");
+		expect(bundled.reason).toBe("내장 스킬");
+	});
+
 	test("live case: a live skill file that is gone is missing with the session-only mark", () => {
 		tree = makeTree({ ".git": null });
 		const gone = tree.path("elsewhere/gone/SKILL.md");

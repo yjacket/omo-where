@@ -1,7 +1,7 @@
 // MCP and hook probes: which server configs and hook sources the harness read.
 import { readFileSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
-import { normPath } from "../model.ts";
+import { isOmoPluginPath, normPath } from "../model.ts";
 import type { Probe, ProbeFn, Scope } from "../model.ts";
 
 type Row = Omit<Probe, "rank">;
@@ -143,7 +143,7 @@ export const probeMcp: ProbeFn = (env) => {
 		if (typeof name !== "string" || name.length === 0 || declared.has(name)) continue;
 		declared.add(name);
 		const extensionPath = item?.extensionPath;
-		const scope: Scope = extensionPath !== undefined && normPath(extensionPath).includes("omo-ai") ? "omo 플러그인" : "세션";
+		const scope: Scope = extensionPath !== undefined && isOmoPluginPath(extensionPath) ? "omo 플러그인" : "세션";
 		const winnerIndex = winners.get(name);
 		if (winnerIndex !== undefined) {
 			push({ path: `mcp:${name}`, kind: "virtual", status: "shadowed", scope, reason: "확장이 선언", winner: winnerPaths.get(name) ?? "" });

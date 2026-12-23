@@ -75,6 +75,18 @@ export function normPath(p: string): string {
 	s = s.replace(/\\/g, "/");
 	return process.platform === "win32" ? s.toLowerCase() : s;
 }
+/** omo's own plugin files: the npm/bun package (`node_modules/omo-ai/`) or, for the standalone binary,
+ * the `plugin/` folder of its runtime (`~/.omo/binary-runtime/<version>/plugin/`). */
+export function isOmoPluginPath(p: string): boolean {
+	const s = normPath(p);
+	return s.includes("/node_modules/omo-ai/") || /\/\.omo\/binary-runtime\/[^/]+\/plugin\//.test(s);
+}
+/** Files the harness itself ships: its runtime snapshot (`~/.omo/agent/runtime/`) or the rest of the
+ * standalone binary's runtime (`~/.omo/binary-runtime/<version>/`, e.g. the bundled codemode and skills). */
+export function isBundledRuntimePath(p: string): boolean {
+	const s = normPath(p);
+	return s.includes("/.omo/agent/runtime/") || (s.includes("/.omo/binary-runtime/") && !isOmoPluginPath(s));
+}
 /** Synthetic extension paths are never looked up on disk. */
 export function isSyntheticPath(p: string): boolean { return p.startsWith("builtin:") || p.startsWith("<"); }
 /** "<builtin:mcp>" or "builtin:mcp" -> "mcp"; anything else -> undefined. */

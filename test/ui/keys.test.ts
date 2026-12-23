@@ -155,6 +155,18 @@ describe("reduce list panes", () => {
 		expect(result.state.hint).toBe("이긴 파일이 목록에 없음");
 	});
 
+	test("e refused for the standalone omo binary runtime, plugin and bundled files alike", () => {
+		const r = report([category("prompt", [
+			probe({ id: "plugin", path: "C:/Users/me/.omo/binary-runtime/5.1.184/plugin/extensions/omo.js", kind: "file" }),
+			probe({ id: "bundled", path: "C:/Users/me/.omo/binary-runtime/5.1.184/skill/bun/SKILL.md", kind: "file" }),
+		])]);
+		for (const row of [0, 1]) {
+			const result = reduce({ ...rows(), row }, "e", r, 20);
+			expect(result.effect).toBeUndefined();
+			expect(result.state.hint).toBe("업데이트 때 덮어써지는 파일이라 편집 안 함");
+		}
+	});
+
 	test("e refused for missing/dir/runtime/omo-ai paths with hints", () => {
 		const r = report();
 		const missing = reduce({ ...rows(), row: 3 }, "e", r, 20);

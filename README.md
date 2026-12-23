@@ -105,7 +105,7 @@ omo-where asks the harness first. It calls the host's own functions (package res
 - It never writes to your files and never triggers a reload.
 - Settings are read through a read-only storage. `SettingsManager.create` is never called, since it can rewrite settings files.
 - Package resolution always skips missing packages. Nothing gets installed.
-- Editing goes through your external editor only. It's refused while the agent works (`에이전트가 일하는 중에는 편집 안 함`) and for runtime or omo-ai files that updates overwrite (`업데이트 때 덮어써지는 파일이라 편집 안 함`). Virtual rows show `파일만 열 수 있음`.
+- Editing goes through your external editor only. It's refused while the agent works (`에이전트가 일하는 중에는 편집 안 함`) and for runtime, omo-ai or standalone omo runtime (`~/.omo/binary-runtime/`) files that updates overwrite (`업데이트 때 덮어써지는 파일이라 편집 안 함`). Virtual rows show `파일만 열 수 있음`.
 - Secrets in JSON views and settings rows show as `<가림>`.
 
 ## Limitations
