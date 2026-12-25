@@ -4,8 +4,8 @@
 import { type Dirent, readdirSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 import type { Category, CategoryId, ProbeEnv, ProbeFn, Scope } from "../model.ts";
-import { samePath } from "../model.ts";
-import { describe, entryIsFile, isUnder, makeCollector, slashKey, statKind, statProblem } from "./fs-util.ts";
+import { isOmoPluginPath, samePath } from "../model.ts";
+import { describe, entryIsFile, isUnder, makeCollector, statKind, statProblem } from "./fs-util.ts";
 
 const MAX_ENTRIES = 2000;
 const NOTE = "같은 이름이면 먼저 찾은 쪽이 이김";
@@ -17,10 +17,6 @@ const LABEL: Readonly<Record<Kind, string>> = { templates: "프롬프트 템플�
 type Kind = "templates" | "themes";
 type DirSpec = { readonly path: string; readonly scope: Scope; readonly project: boolean };
 type Listed = { readonly ok: true; readonly paths: readonly string[]; readonly truncated: boolean } | { readonly ok: false; readonly message: string };
-
-function omoAiPath(path: string): boolean {
-	return slashKey(path).includes("/node_modules/omo-ai/");
-}
 
 /** Non-recursive listing of matching files, capped at MAX_ENTRIES. */
 function listFiles(dir: string, ext: RegExp): Listed {
@@ -124,7 +120,7 @@ function build(env: ProbeEnv, kind: Kind): Category {
 	// Resolved entries outside the candidate dirs (settings / omo plugin).
 	for (const entry of resolvedList ?? []) {
 		if (dirs.some((dir) => isUnder(entry.path, dir.path))) continue;
-		const scope: Scope = omoAiPath(entry.path) ? "omo 플러그인" : "설정";
+		const scope: Scope = isOmoPluginPath(entry.path) ? "omo 플러그인" : "설정";
 		if (!entry.enabled) {
 			col.add({ path: entry.path, kind: "file", status: "disabled", reason: "설정에서 끔", scope });
 			continue;

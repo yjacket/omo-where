@@ -1,7 +1,7 @@
 // Extensions probe: where the harness looked for extensions and what it actually loaded.
 import { readdirSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import { builtinId, isSyntheticPath, LIVE_PROBLEM, normPath, samePath } from "../model.ts";
+import { builtinId, isBundledRuntimePath, isOmoPluginPath, isSyntheticPath, LIVE_PROBLEM, normPath, samePath } from "../model.ts";
 import type { Probe, Scope } from "../model.ts";
 
 type Row = Omit<Probe, "rank">;
@@ -19,8 +19,6 @@ type Cand = {
 
 const LOADABLE_EXT = /\.(ts|js)$/i;
 const ENTRY_FILES = ["index.ts", "index.js", "package.json"];
-const RUNTIME_MARK = "/.omo/agent/runtime/";
-const OMO_AI_MARK = "/node_modules/omo-ai/";
 const MAX_ENTRIES = 2000;
 
 function statOf(p: string): Stat {
@@ -61,9 +59,8 @@ function virtualLoaded(p: string): Row {
 
 function realLoadedRow(p: string, stat: "file" | "dir" | "other"): Row {
 	const kind: Probe["kind"] = stat === "dir" ? "dir" : "file";
-	const n = normPath(p);
-	if (n.includes(RUNTIME_MARK)) return { path: p, kind, status: "loaded", scope: "내장", reason: "내장 확장(번들)" };
-	const scope: Scope = n.includes(OMO_AI_MARK) ? "omo 플러그인" : "세션";
+	if (isBundledRuntimePath(p)) return { path: p, kind, status: "loaded", scope: "내장", reason: "내장 확장(번들)" };
+	const scope: Scope = isOmoPluginPath(p) ? "omo 플러그인" : "세션";
 	return { path: p, kind, status: "loaded", scope, reason: "-e 또는 플러그인으로 들어옴" };
 }
 

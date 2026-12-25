@@ -139,6 +139,14 @@ describe("probeMcp", () => {
 		expect(row.reason).toBe("확장이 선언");
 	});
 
+	test("extension-declared server from the standalone binary's plugin is an omo 플러그인 row", async () => {
+		const t = tree({ proj: null });
+		const extensionPath = t.path(".omo/binary-runtime/5.1.184/plugin/extensions/omo.js");
+		const cat = await probeMcp(envOf(t, { live: { mcpServers: [{ name: "context7", extensionPath }] } }));
+		const row = find(cat, (p) => p.path === "mcp:context7");
+		expect(row.scope).toBe("omo 플러그인");
+	});
+
 	test("extension-declared server without omo-ai path is a session row", async () => {
 		const t = tree({ proj: null, "elsewhere/custom.ts": "" });
 		const cat = await probeMcp(envOf(t, { live: { mcpServers: [{ name: "custom", extensionPath: t.path("elsewhere/custom.ts") }] } }));

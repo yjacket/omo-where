@@ -152,6 +152,19 @@ describe("probeExtensions", () => {
 		expect(row.reason).toBe("내장 확장(번들)");
 	});
 
+	test("live paths under the standalone binary runtime: plugin/ is the omo plugin, the rest is bundled", async () => {
+		const plugin = ".omo/binary-runtime/5.1.184/plugin/extensions/omo.js";
+		const codemode = ".omo/binary-runtime/5.1.184/node_modules/@code-yeongyu/senpi-codemode/src/index.ts";
+		const t = tree({ proj: null, [plugin]: "", [codemode]: "" });
+		const cat = await probeExtensions(envOf(t, { live: { extensionPaths: [t.path(plugin), t.path(codemode)] } }));
+		const pluginRow = find(cat, (p) => p.path === t.path(plugin));
+		expect(pluginRow.status).toBe("loaded");
+		expect(pluginRow.scope).toBe("omo 플러그인");
+		const codemodeRow = find(cat, (p) => p.path === t.path(codemode));
+		expect(codemodeRow.scope).toBe("내장");
+		expect(codemodeRow.reason).toBe("내장 확장(번들)");
+	});
+
 	test("live path outside every dir is a session row", async () => {
 		const t = tree({ proj: null, "elsewhere/custom.ts": "" });
 		const cat = await probeExtensions(envOf(t, { live: { extensionPaths: [t.path("elsewhere/custom.ts")] } }));

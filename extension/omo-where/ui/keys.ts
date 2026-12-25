@@ -1,5 +1,5 @@
 // Pure key reducer for the /where overlay. No I/O, no timers.
-import { filterProblems, normPath, type Probe, type Report, samePath } from "../model.ts";
+import { filterProblems, isBundledRuntimePath, isOmoPluginPath, type Probe, type Report, samePath } from "../model.ts";
 import type { ViewState } from "./state.ts";
 
 export type KeyName =
@@ -73,8 +73,6 @@ const HINT_NO_WINNER = "이긴 파일이 목록에 없음";
 const HINT_OVERWRITTEN = "업데이트 때 덮어써지는 파일이라 편집 안 함";
 const HINT_FILE_ONLY = "파일만 열 수 있음";
 
-const RUNTIME_MARKER = "/.omo/agent/runtime/";
-const OMO_AI_MARKER = "/node_modules/omo-ai/";
 
 function clamp(value: number, min: number, max: number): number {
 	if (max < min) return min;
@@ -108,8 +106,7 @@ function findProbe(report: Report, path: string | undefined): Probe | undefined 
 function editResult(state: ViewState, probe: Probe | undefined): ReduceResult {
 	if (!probe) return { state };
 	if (probe.kind !== "file" || probe.status === "missing") return { state: { ...state, hint: HINT_FILE_ONLY } };
-	const normalized = normPath(probe.path);
-	if (normalized.includes(RUNTIME_MARKER) || normalized.includes(OMO_AI_MARKER)) {
+	if (isBundledRuntimePath(probe.path) || isOmoPluginPath(probe.path)) {
 		return { state: { ...state, hint: HINT_OVERWRITTEN } };
 	}
 	return { state: { ...state, hint: undefined }, effect: { kind: "edit", path: probe.path } };
